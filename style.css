@@ -1,0 +1,33 @@
+:root { color-scheme: light; --ink: #0c0c0c; --muted: #737373; --line: #e7e7e7; --accent: #2fb875; font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: #fff; }
+* { box-sizing: border-box; }
+body { margin: 0; -webkit-font-smoothing: antialiased; font-size: 15px; line-height: 1.6; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+a:focus-visible { outline: 2px solid #287d59; outline-offset: 4px; border-radius: 2px; }
+.page { max-width: 42rem; min-height: 100svh; margin: auto; padding: 0 clamp(1.25rem, 4vw, 3rem); display: flex; flex-direction: column; }
+.header { display: flex; align-items: baseline; justify-content: space-between; padding-top: 2.4rem; }
+.wordmark { font-size: 1.25rem; font-weight: 700; letter-spacing: -.07em; text-decoration: none; }
+.wordmark-dot { color: var(--accent); }
+.header-link { font-size: .875rem; color: var(--muted); text-decoration: none; }
+.header-link:hover { color: var(--ink); }
+.home { flex: 1; padding: clamp(8rem, 20vh, 13rem) 0 clamp(9rem, 22vh, 14rem); }
+.status { display: flex; gap: .55rem; align-items: center; color: #717171; font-size: .8rem; }
+.status span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+h1 { font-size: clamp(2.9rem, 7vw, 4.6rem); line-height: 1.05; letter-spacing: -.065em; font-weight: 600; margin: 1.65rem 0 1.15rem; }
+.lead { max-width: 24rem; margin: 0; color: #565656; font-size: clamp(1rem, 2vw, 1.1rem); line-height: 1.65; }
+.intro-detail { display: flex; align-items: flex-start; gap: .9rem; max-width: 25rem; margin-top: clamp(6.5rem, 16vh, 10rem); }
+.detail-mark { color: #999; font-size: 1.3rem; line-height: 1.45; }
+.intro-detail p { margin: 0; color: #666; font-size: .93rem; line-height: 1.65; }
+.footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.5rem 0 2.2rem; border-top: 1px solid var(--line); color: #757575; font-size: .8rem; }
+.footer div { display: flex; gap: 1.2rem; }
+.footer a { text-decoration: none; }
+.footer a:hover { color: var(--ink); }
+.policy { flex: 1; max-width: 37rem; padding: clamp(5rem, 14vh, 9rem) 0 8rem; }
+.policy .back { margin: 0 0 3.5rem; color: #777; font-size: .85rem; }
+.policy .back a { text-decoration: none; }
+.policy h1 { font-size: clamp(2.5rem, 6vw, 3.7rem); margin: 0 0 1.4rem; }
+.policy-intro { max-width: 34rem; font-size: 1.05rem; color: #555; }
+.policy section { margin-top: 3.5rem; }
+.policy h2 { font-size: 1rem; font-weight: 600; letter-spacing: -.02em; margin: 0 0 .8rem; }
+.policy section p { color: #5c5c5c; line-height: 1.8; margin: 0 0 1rem; }
+.policy code { font-size: .88em; }
+@media (max-width: 480px) { .header { padding-top: 1.6rem; } .home { padding: 7rem 0 8rem; } .intro-detail { margin-top: 6rem; } .footer { align-items: flex-start; } }
