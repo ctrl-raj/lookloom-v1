@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lookloom · Product preview</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #262622; background: #f7f6f2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { background: #fff; border-bottom: 1px solid #e4e2dc; }
+    header div, main { max-width: 1100px; margin: auto; padding: 20px 24px; }
+    header div { display: flex; align-items: center; justify-content: space-between; }
+    header strong { letter-spacing: -.04em; font-size: 1.4rem; }
+    header a { color: #66645d; font-size: .9rem; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.7rem); letter-spacing: -.05em; margin: 30px 0 8px; }
+    .intro { color: #68675f; margin: 0 0 26px; line-height: 1.5; }
+    form { padding: 20px; border: 1px solid #e0ded6; border-radius: 14px; background: #fff; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    input { max-width: 100%; }
+    button { border: 0; border-radius: 8px; padding: 12px 18px; background: #303c2d; color: white; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .hint, .query, .message { color: #737168; font-size: .9rem; }
+    #status { min-height: 1.5em; margin: 14px 0; }
+    #selected { display: none; max-width: 210px; max-height: 250px; border-radius: 10px; object-fit: contain; margin: 10px 0; }
+    .group { margin: 38px 0; }
+    h2 { font-size: 1.25rem; margin: 0 0 6px; text-transform: capitalize; }
+    .description { margin: 0 0 6px; }
+    .query { margin: 0 0 18px; overflow-wrap: anywhere; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+    .card { background: #fff; border: 1px solid #e9e7e1; border-radius: 12px; overflow: hidden; }
+    .image { aspect-ratio: 4 / 5; background: #efeee9; display: flex; align-items: center; justify-content: center; color: #77756b; font-size: .85rem; }
+    .image img { width: 100%; height: 100%; object-fit: contain; }
+    .body { padding: 13px; }
+    .title { margin: 0 0 8px; font-weight: 600; line-height: 1.35; font-size: .9rem; }
+    .meta { color: #706e66; font-size: .85rem; margin: 0 0 10px; }
+    .body a { font-size: .85rem; color: #35582e; font-weight: 600; }
+  </style>
+</head>
+<body>
+<header><div><strong>lookloom</strong><a href="/docs">API docs ↗</a></div></header>
+<main>
+  <h1>Find the pieces.</h1>
+  <p class="intro">Upload an outfit photo to see the clothes we identify and similar products available in India.</p>
+  <form id="form">
+    <label for="image">Outfit image</label>
+    <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
+    <button id="submit" type="submit">Find products</button>
+    <span class="hint">JPEG, PNG, or WebP · up to 10 MiB</span>
+  </form>
+  <p class="hint">Or find pieces across a Pinterest board you own.</p>
+  <form id="board-form">
+    <label for="board-url">Pinterest board link</label>
+    <input id="board-url" type="url" placeholder="https://www.pinterest.com/username/board-name/" required>
+    <button id="board-submit" type="submit">Find board products</button>
+    <span class="hint">Board scans may take time and use API credits.</span>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+  <img id="selected" alt="Selected outfit preview">
+  <div id="results"></div>
+</main>
+<script>
+  const form = document.querySelector('#form');
+  const input = document.querySelector('#image');
+  const button = document.querySelector('#submit');
+  const status = document.querySelector('#status');
+  const results = document.querySelector('#results');
+  const selected = document.querySelector('#selected');
+  const boardForm = document.querySelector('#board-form');
+  const boardInput = document.querySelector('#board-url');
+  const boardButton = document.querySelector('#board-submit');
+  let previewURL;
+  const element = (tag, className, value) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value != null) node.textContent = value;
+    return node;
+  };
+  function safeURL(value) {
+    try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) ? url.href : null; }
+    catch { return null; }
+  }
+  input.addEventListener('change', () => {
+    if (previewURL) URL.revokeObjectURL(previewURL);
+    previewURL = input.files[0] ? URL.createObjectURL(input.files[0]) : null;
+    if (previewURL) { selected.src = previewURL; selected.style.display = 'block'; }
+    else { selected.removeAttribute('src'); selected.style.display = 'none'; }
+    results.replaceChildren(); status.textContent = '';
+  });
+  function renderItem(item) {
+    const group = element('section', 'group');
+    group.append(element('h2', '', item.clothing.category), element('p', 'description', item.clothing.description), element('p', 'query', `Search: ${item.search_query}`));
+    if (item.search_status !== 'ok') {
+      group.append(element('p', 'message', item.search_status === 'skipped' ? 'Product search was skipped.' : 'Product search failed. Please try again.'));
+    } else if (!item.products.length) {
+      group.append(element('p', 'message', 'No products found for this item.'));
+    } else {
+      const grid = element('div', 'grid');
+      item.products.forEach(product => {
+        const card = element('article', 'card');
+        const image = element('div', 'image');
+        const src = safeURL(product.thumbnail);
+        if (src) {
+          const img = document.createElement('img'); img.src = src; img.alt = product.title; img.loading = 'lazy';
+          img.addEventListener('error', () => { image.replaceChildren(document.createTextNode('Image unavailable')); });
+          image.append(img);
+        } else image.textContent = 'Image unavailable';
+        const body = element('div', 'body');
+        body.append(element('p', 'title', product.title), element('p', 'meta', [product.source, product.price].filter(Boolean).join(' · ') || 'Price and store unavailable'));
+        const href = safeURL(product.url);
+        if (href) { const link = element('a', '', 'View product ↗'); link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer'; body.append(link); }
+        card.append(image, body); grid.append(card);
+      });
+      group.append(grid);
+    }
+    results.append(group);
+  }
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!input.files.length) return;
+    button.disabled = true; input.disabled = true; boardButton.disabled = true; boardInput.disabled = true; results.replaceChildren(); status.textContent = 'Identifying clothes and finding products…';
+    const data = new FormData(); data.append('image', input.files[0]);
+    try {
+      const response = await fetch('/outfits', { method: 'POST', body: data });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(typeof payload.detail === 'string' ? payload.detail : 'Could not analyze this image.');
+      if (!payload.items.length) status.textContent = 'No clothing was identified in this image.';
+      else { status.textContent = `Found ${payload.items.length} clothing item${payload.items.length === 1 ? '' : 's'}.`; payload.items.forEach(renderItem); }
+    } catch (error) { status.textContent = error.message || 'Something went wrong. Please try again.'; }
+    finally { button.disabled = false; input.disabled = false; boardButton.disabled = false; boardInput.disabled = false; }
+  });
+  boardForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    button.disabled = true; input.disabled = true; boardButton.disabled = true; boardInput.disabled = true;
+    selected.style.display = 'none'; results.replaceChildren(); status.textContent = 'Reading board and finding products. This may take a while…';
+    try {
+      const response = await fetch('/boards/analyze', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({board_url: boardInput.value})});
+      const payload = await response.json();
+      if (!response.ok) throw new Error(typeof payload.detail === 'string' ? payload.detail : 'Could not analyze this board.');
+      const notes = [`${payload.board.name}: ${payload.pins_seen} Pins`, `${payload.items.length} clothing groups`];
+      if (payload.skipped_pins.length) notes.push(`${payload.skipped_pins.length} skipped`);
+      if (payload.failed_pins.length) notes.push(`${payload.failed_pins.length} failed`);
+      if (payload.deduplication_fallback) notes.push('Grouping failed; product searches skipped');
+      status.textContent = notes.join(' · ');
+      payload.items.forEach(renderItem);
+    } catch (error) { status.textContent = error.message || 'Something went wrong. Please try again.'; }
+    finally { button.disabled = false; input.disabled = false; boardButton.disabled = false; boardInput.disabled = false; }
+  });
+</script>
+</body>
+</html>

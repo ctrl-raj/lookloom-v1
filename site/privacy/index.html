@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How Lookloom handles information on its public website and in its prototype.">
+  <title>Privacy — Lookloom</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <a class="wordmark" href="../" aria-label="Lookloom home">lookloom<span class="wordmark-dot">.</span></a>
+      <a class="header-link" href="../">Home</a>
+    </header>
+    <main class="policy">
+      <p class="back"><a href="../">← Back to Lookloom</a></p>
+      <h1>Privacy, simply.</h1>
+      <p class="policy-intro">Lookloom is an independent project being built by Raj. This page explains how the public website and the current test prototype handle information.</p>
+      <section><h2>This website</h2><p>This website is an informational page. It does not ask you to create an account, upload images, or connect Pinterest. It does not use analytics or advertising cookies.</p><p>Its hosting provider may process technical information, such as your IP address and request details, to deliver and protect the site. If you email us, we receive the information you choose to include so we can reply.</p></section>
+      <section><h2>The test prototype</h2><p>The separate, local test prototype can process an outfit image you choose to upload. It sends the image to OpenAI to identify clothing, and sends clothing descriptions to SerpApi to find shopping results. These providers process the information under their own policies: <a href="https://openai.com/policies/privacy-policy/">OpenAI privacy policy</a> and <a href="https://serpapi.com/legal#privacy-policy">SerpApi privacy policy</a>.</p><p>The current prototype does not have a database for uploaded images or results. Its OpenAI requests use the <code>store=false</code> setting. This does not describe every provider’s retention or security practices.</p></section>
+      <section><h2>Pinterest</h2><p>We are exploring an integration that would let a user authorize Lookloom to read their Pinterest boards and Pins to find outfit inspiration. This public website does not currently connect to Pinterest. If that feature becomes available, we will update this policy to explain the data involved and how it is handled.</p></section>
+      <section><h2>Contact</h2><p>Questions about privacy? Email <a href="mailto:ramkrishnaraj.dev@gmail.com">ramkrishnaraj.dev@gmail.com</a>.</p></section>
+    </main>
+    <footer class="footer"><span>Made by <a href="https://ramkrishnaraj.site/">Raj</a></span><div><a href="mailto:ramkrishnaraj.dev@gmail.com">Contact</a><a href="../privacy/" aria-current="page">Privacy</a></div></footer>
+  </div>
+</body>
+</html>
